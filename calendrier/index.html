@@ -287,7 +287,7 @@ img.ly{object-fit:cover}
 .intro .icard{opacity:0;transition:opacity .6s ease}
 .intro.reveal-card .icard{opacity:1}
 .intro .tap{z-index:5;bottom:calc(6vh + env(safe-area-inset-bottom,0px));color:#2B1F16;font-size:clamp(15px,4.3vw,17px);font-weight:600;letter-spacing:.28em;opacity:0;transition:opacity .9s ease;text-shadow:0 1px 10px rgba(255,248,236,.9)}
-.intro.ask .tap{opacity:1;animation:breathT 2.4s ease-in-out infinite}
+.intro .tap .l1{display:block;font-size:11px;letter-spacing:.26em}.intro .tap .cdw{display:block;margin-top:12px;font-size:26px;letter-spacing:.04em;padding-left:0}.intro .tap .cdw small{font-size:10px;letter-spacing:.18em;margin:0 10px 0 4px}.intro.ask .tap{opacity:1;animation:breathT 2.4s ease-in-out infinite}
 @keyframes breathT{0%,100%{opacity:1}50%{opacity:.6}}
 .intro:not(.ask) .tap{animation:none;opacity:0}
 .intro.gone .icard,.intro.gone .iv{transform:scale(1.05);transition:transform 1.6s ease}
@@ -855,7 +855,12 @@ let musicOff=false;$('music').addEventListener('click',()=>{if(playing){musicOff
 /* intro : la main pose l'enveloppe (pause), puis elle s'ouvre */
 const intro=$('intro'),iv=$('iv'),itap=$('tap');let iState='a';const PAUSE=7.52;
 function ask(t){itap.textContent=t;intro.classList.add('ask')}
-function placed(){if(iState!=='a')return;iState='placed';try{iv.pause()}catch(e){}ask("ouvre l'enveloppe")}
+const OUVERTURE=new Date(new Date().getMonth()===0?new Date().getFullYear()-1:new Date().getFullYear(),11,1,8);
+const verrou=()=>!APERCU&&new Date()<OUVERTURE;
+function lockTick(){if(iState!=='placed')return;if(!verrou()){ask("ouvre l'enveloppe");return}
+  let s=Math.floor((OUVERTURE-new Date())/1000);const j=Math.floor(s/86400);s%=86400;const h=Math.floor(s/3600);s%=3600;const m=Math.floor(s/60);s%=60;const p=v=>String(v).padStart(2,'0');
+  itap.innerHTML='<span class="l1">ouverture le 1er décembre à 8 h</span><span class="cdw">'+(j?j+'<small>J</small>':'')+p(h)+'<small>H</small>'+p(m)+'<small>MIN</small>'+p(s)+'<small>S</small></span>';intro.classList.add('ask');setTimeout(lockTick,1000)}
+function placed(){if(iState!=='a')return;iState='placed';try{iv.pause()}catch(e){}if(verrou())lockTick();else ask("ouvre l'enveloppe")}
 function showCard(){if(iState==='card')return;iState='card';intro.classList.add('reveal-card');setTimeout(()=>ask('touche pour entrer'),1200)}
 (function watch(){if(iState==='a'){if(iv.currentTime>=PAUSE)placed();else requestAnimationFrame(watch)}})();iv.addEventListener('timeupdate',()=>{if(iState==='a'&&iv.currentTime>=PAUSE)placed()});
 iv.addEventListener('ended',showCard);
@@ -874,7 +879,7 @@ setTimeout(handImage,1200);
 function openEnv(){iState='b';intro.classList.remove('ask');itap.textContent='';startMusic();
   const p=iv.play();if(p&&p.catch)p.catch(()=>showCard())}
 function enter(){if(intro.classList.contains('gone'))return;intro.classList.add('gone');$('app').classList.add('in')}
-function introTap(){if(iState==='a'){if(ivReady&&iv.paused&&!usedW)playHand()}else if(iState==='placed')openEnv();else if(iState==='card'&&intro.classList.contains('ask'))enter()}
+function introTap(){if(iState==='a'){if(ivReady&&iv.paused&&!usedW)playHand()}else if(iState==='placed'){if(!verrou())openEnv()}else if(iState==='card'&&intro.classList.contains('ask'))enter()}
 intro.addEventListener('click',introTap);
 intro.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();introTap()}});
 $('replay').addEventListener('click',()=>{intro.classList.remove('gone','reveal-card','ask');iState='a';usedW=false;ivw.hidden=true;ivw.removeAttribute('src');playHand();$('app').classList.remove('in');scrollTo(0,0)});
