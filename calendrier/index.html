@@ -568,7 +568,7 @@ html,body{margin:0}
   <div class="rule"><div class="bar"><span id="bar" style="width:0"></span></div><span id="count">0 / 24</span></div>
   <div class="grid" id="grid" aria-label="Les 24 coffrets"></div>
   <p class="sign">The Art of Becoming Her</p>
-  <div class="demo"><label for="day"><span>aperçu, nous sommes le</span><span id="dayOut">8 déc.</span></label><input id="day" type="range" min="1" max="24" value="8"><button class="music" id="replay" type="button" style="margin-top:16px">revoir l'invitation</button></div>
+  <div class="demo" id="demoBox"><label for="day"><span>aperçu, nous sommes le</span><span id="dayOut">8 déc.</span></label><input id="day" type="range" min="1" max="24" value="8"><button class="music" id="replay" type="button" style="margin-top:16px">revoir l'invitation</button></div>
 </main>
 
 <div class="stage" id="stage" role="dialog" aria-modal="true" aria-label="Ton coffret">
@@ -632,7 +632,7 @@ const DAYS=[
 ];
 const $=id=>document.getElementById(id);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let today=8,current=0,busy=false;
+const APERCU=/[?&]apercu=1/.test(location.search);const realDay=()=>{const n=new Date(),y=n.getMonth()===0?n.getFullYear()-1:n.getFullYear();if(n<new Date(y,11,1,8))return 0;if(n.getMonth()!==11)return 24;return Math.min(24,n.getDate()-(n.getHours()<8?1:0))};let today=APERCU?8:realDay(),current=0,busy=false;
 
 /* bords déchirés du papier fait main */
 function rnd(seed){let s=seed;return()=>{s=(s*16807)%2147483647;return s/2147483647}}
@@ -706,7 +706,7 @@ function render(){
     b.innerHTML=`<span class="ph"></span><span class="num">${n}</span>`+(st==='today'?'<span class="lbl">aujourd\'hui</span>':'');
     b.addEventListener('click',()=>tap(n,b));grid.appendChild(b);
   }
-  const done=today-1;$('bar').style.width=(done/24*100)+'%';$('count').textContent=done+' / 24';$('dayOut').textContent=today+' déc.';tick();
+  const done=Math.max(0,today-1);$('bar').style.width=(done/24*100)+'%';$('count').textContent=done+' / 24';$('dayOut').textContent=today+' déc.';tick();
 }
 function tap(n,el){
   if(n>today){el.classList.remove('nope');void el.offsetWidth;el.classList.add('nope');
@@ -822,16 +822,16 @@ sizeDust();requestAnimationFrame(dustLoop);
 
 /* grain argentique */
 const gc=$('grainfx'),gx=gc.getContext('2d');let gimg;
-function sizeGrain(){gc.width=Math.ceil(innerWidth/2);gc.height=Math.ceil(innerHeight/2);gimg=gx.createImageData(gc.width,gc.height)}
+function sizeGrain(){gc.width=Math.max(1,Math.ceil(innerWidth/2));gc.height=Math.max(1,Math.ceil(innerHeight/2));gimg=gx.createImageData(gc.width,gc.height)}
 function grainLoop(){const d=gimg.data;for(let i=0;i<d.length;i+=4){const v=Math.random()*255|0;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}gx.putImageData(gimg,0,0);if(!reduce)setTimeout(()=>requestAnimationFrame(grainLoop),70)}
 sizeGrain();grainLoop();
 addEventListener('resize',()=>{sizeDust();sizeFx();sizeGrain()});
 
-function tick(){const now=new Date(),nx=new Date(now);nx.setHours(8,0,0,0);if(nx<=now)nx.setDate(nx.getDate()+1);
+function tick(){const now=new Date();let nx=new Date(now);if(APERCU){nx.setHours(8,0,0,0);if(nx<=now)nx.setDate(nx.getDate()+1)}else{const r=realDay();if(r!==today){today=r;render()}nx=new Date(now.getMonth()===0?now.getFullYear()-1:now.getFullYear(),11,Math.min(today+1,24),8)}if(nx<now)nx=now;
   let s=Math.floor((nx-now)/1000);const h=Math.floor(s/3600);s%=3600;const m=Math.floor(s/60);s%=60;const p=v=>String(v).padStart(2,'0');
   $('cd').innerHTML=`${p(h)}<small>H</small>${p(m)}<small>MIN</small>${p(s)}<small>S</small>`;
   $('nextLbl').textContent=today>=24?'Joyeux Noël':'coffret n°'+(today+1)+' dans'}
-setInterval(tick,1000);
+setInterval(tick,1000);if(!APERCU)$('demoBox').hidden=true;
 $('day').addEventListener('input',e=>{today=+e.target.value;render()});
 
 /* musique : jazz lounge de Noël, synthétisé en direct */
