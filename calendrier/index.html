@@ -864,12 +864,13 @@ startMusic();['pointerdown','touchstart','touchend','click','keydown'].forEach(e
 /* mode économie d'énergie : l'iPhone bloque la vidéo, alors la main arrive en image animée (jamais bloquée), puis la vidéo reprend au toucher */
 let ivReady=false,usedW=false;const ivw=$('ivw');
 function handImage(){if(iState!=='a'||usedW||!iv.paused||iv.currentTime>0.1)return;usedW=true;
-  ivw.onload=()=>{if(iState!=='a')return;ivw.hidden=false;try{iv.currentTime=PAUSE}catch(e){}placed()};
-  ivw.src='accueil-pose.jpg'}
+  ivw.onload=()=>{if(iState!=='a')return;ivw.hidden=false;setTimeout(()=>{if(iState==='a'){try{iv.currentTime=PAUSE}catch(e){}placed()}},7520)};
+  ivw.src='accueil-main.webp'}
+const preW=new Image();preW.src='accueil-main.webp';
 iv.addEventListener('playing',()=>{if(!ivw.hidden&&iv.currentTime>=PAUSE-0.2)ivw.hidden=true});
 function playHand(){intro.classList.remove('ask');itap.textContent='';try{iv.currentTime=0}catch(e){}const p=iv.play();if(p&&p.catch)p.catch(handImage)}
 fetch('accueil-v6.mp4').then(r=>r.blob()).then(b=>{iv.src=URL.createObjectURL(b)}).catch(()=>{iv.src='accueil-v6.mp4'}).then(()=>{ivReady=true;iv.load();if(usedW){iv.addEventListener('loadeddata',()=>{try{iv.currentTime=PAUSE}catch(e){}},{once:true})}else playHand()});
-setTimeout(handImage,2000);
+setTimeout(handImage,1200);
 function openEnv(){iState='b';intro.classList.remove('ask');itap.textContent='';startMusic();
   const p=iv.play();if(p&&p.catch)p.catch(()=>showCard())}
 function enter(){if(intro.classList.contains('gone'))return;intro.classList.add('gone');$('app').classList.add('in')}
