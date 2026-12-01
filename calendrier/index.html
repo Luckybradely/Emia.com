@@ -697,13 +697,16 @@ function coffretSVG(){return `<svg viewBox="0 0 100 112" aria-hidden="true">
 </svg>`}
 
 const grid=$('grid');
+/* un coffret ouvert reste ouvert sur la grille : retenu sur le téléphone */
+function vu(n){try{return localStorage.getItem('emia-ouvert-'+n)==='1'}catch(e){return false}}
+function marquerVu(n){try{localStorage.setItem('emia-ouvert-'+n,'1')}catch(e){}}
 function render(){
   grid.innerHTML='';
   for(let n=1;n<=24;n++){
-    const st=n<today?'opened':n===today?'today':'locked';
-    const baked=(n<=7&&st==='opened')||(n===8&&st!=='opened');const b=document.createElement('button');b.type='button';b.className='coffret '+st+(baked?' baked':'');
+    const st=(n<today||(n===today&&vu(n)))?'opened':n===today?'today':'locked';
+    const baked=(n<=7&&st==='opened')||(n===8&&st!=='opened');const b=document.createElement('button');b.type='button';b.className='coffret '+st+(st==='opened'&&n===today?' today':'')+(baked?' baked':'');
     b.setAttribute('aria-label',st==='locked'?`Coffret ${n}, s'ouvre le ${n} décembre à 8 h`:`Coffret ${n}, ouvrir`);
-    b.innerHTML=`<span class="ph"></span><span class="num">${n}</span>`+(st==='today'?'<span class="lbl">aujourd\'hui</span>':'');
+    b.innerHTML=`<span class="ph"></span><span class="num">${n}</span>`+(n===today?'<span class="lbl">aujourd\'hui</span>':'');
     b.addEventListener('click',()=>tap(n,b));grid.appendChild(b);
   }
   const done=Math.max(0,Math.min(24,today));$('bar').style.width=(done/24*100)+'%';$('count').textContent=done+' / 24';$('dayOut').textContent=today+' déc.';tick();
@@ -757,6 +760,7 @@ if(!ouvURL)loadOuv().then(u=>{if(u&&vv.isConnected&&vv.paused&&!stage.classList.
 }
 function unwrap(){
   if(busy||!stage.classList.contains('on'))return;busy=true;stage.classList.add('run');
+  if(current&&current<=today&&!vu(current)){marquerVu(current);render()}
   const v=$('vid');if(reduce||!v){stage.classList.add('reveal');return}
   const go=()=>{try{v.currentTime=0}catch(e){}const p=v.play();if(p&&p.catch)p.catch(()=>{
       if(ouvURL&&v.src!==ouvURL){v.src=ouvURL;v.load();v.play().catch(()=>{busy=false;stage.classList.remove('run')})}else{busy=false;stage.classList.remove('run')}})};
