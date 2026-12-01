@@ -605,7 +605,7 @@ html,body{margin:0}
 <script>
 (function(){
 const DAYS=[
- ["La lettre <i>pour toi</i>", "Le mot d'Émilie pour ouvrir décembre, et ton intention pour le mois.", "lettre"],
+ ["Une lettre <i>pour toi</i>", "Le mot d'ÉMIA pour ouvrir décembre, et ton intention pour le mois.", "lettre"],
  ["Ton téléphone, <i>clean</i>", "Trois écrans d'accueil pour t'organiser, étape par étape.", "fonds d'écran"],
  ["Ton rituel <i>du matin</i>", "Respirer avant de commencer · 5 minutes.", "vidéo et fiche"],
  ["Pourquoi la constance <i>change tout</i>", "À retenir de la mini-masterclass.", "vidéo et fiche"],
@@ -706,7 +706,7 @@ function render(){
     b.innerHTML=`<span class="ph"></span><span class="num">${n}</span>`+(st==='today'?'<span class="lbl">aujourd\'hui</span>':'');
     b.addEventListener('click',()=>tap(n,b));grid.appendChild(b);
   }
-  const done=Math.max(0,today-1);$('bar').style.width=(done/24*100)+'%';$('count').textContent=done+' / 24';$('dayOut').textContent=today+' déc.';tick();
+  const done=Math.max(0,Math.min(24,today));$('bar').style.width=(done/24*100)+'%';$('count').textContent=done+' / 24';$('dayOut').textContent=today+' déc.';tick();
 }
 function tap(n,el){
   if(n>today){el.classList.remove('nope');void el.offsetWidth;el.classList.add('nope');
